@@ -61,10 +61,11 @@ class StockBreadthTrendBot:
                 if cid.startswith("m"):
                     continue
                 if fill["side"] == "buy":
-                    px = int(fill["fill_price"])
-                    self.entry_price[sym] = px
-                    self.peak_price[sym] = px
-                    self.entry_seq[sym] = state.seq
+                    px = int(fill.get("price") or fill.get("fill_price") or state.close(sym) or 0)
+                    if px > 0:
+                        self.entry_price[sym] = px
+                        self.peak_price[sym] = px
+                        self.entry_seq[sym] = state.seq
                 elif fill["side"] == "sell":
                     if sym not in state.positions:
                         self.entry_price.pop(sym, None)
